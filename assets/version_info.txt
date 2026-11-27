@@ -1,0 +1,26 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 0, 0, 0),
+    prodvers=(1, 0, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable(
+        '080404b0',
+        [StringStruct('CompanyName', ''),
+         StringStruct('FileDescription', '迈从 G3 2.4G 电量托盘'),
+         StringStruct('FileVersion', '1.0.0.0'),
+         StringStruct('InternalName', 'MCHoseG3Battery'),
+         StringStruct('OriginalFilename', 'MCHoseG3Battery.exe'),
+         StringStruct('ProductName', 'MCHOSE G3 Battery'),
+         StringStruct('ProductVersion', '1.0.0.0')])
+    ]),
+    VarFileInfo([VarStruct('Translation', [2052, 1200])])
+  ]
+)

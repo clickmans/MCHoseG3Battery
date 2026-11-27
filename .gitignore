@@ -1,0 +1,27 @@
+# ---- 构建产物 ----
+build/
+dist/
+*.manifest
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- 运行时 / 诊断产物（含本机设备清单，不要提交）----
+app.log
+state.json
+last_battery.json
+battery.html
+report.txt
+snapshot_a.json
+*.log
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
