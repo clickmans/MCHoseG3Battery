@@ -1116,7 +1116,10 @@ def dump_icon_bmp(path: str, text: str, size: int = 32):
 
 
 def _selftest() -> int:
-    """用合成帧验证「报文识别 + 电量解析」，不接触任何硬件。"""
+    """用合成帧验证「报文识别 + 电量解析」，不接触任何硬件。
+
+    输出保持 ASCII：CI（Windows runner，控制台码页非 936）里也能正常打印。
+    """
     profile = PROFILES[0]
     ok = True
     for frame, want in (
@@ -1128,14 +1131,14 @@ def _selftest() -> int:
         got = parse_level(profile, frame)
         good = kind == profile["kind_level"] and got == want
         ok &= good
-        print(f"  {frame.hex(' '):24s} kind={kind} -> {got} 期望 {want} {'OK' if good else 'FAIL'}")
+        print(f"  {frame.hex(' '):24s} kind={kind} -> {got} expect {want} {'OK' if good else 'FAIL'}")
     for frame in (b"\x08\x0a\x05\x32\x00", b"\x09\x0b\x05\x32\x00", b"\x09\x0a\x05\xc8\x00"):
         kind = parse_kind(profile, frame)
         got = parse_level(profile, frame)
         good = kind != profile["kind_level"] or got is None
         ok &= good
-        print(f"  {frame.hex(' '):24s} kind={kind} -> {got} 应为无效 {'OK' if good else 'FAIL'}")
-    print("自检", "通过" if ok else "失败")
+        print(f"  {frame.hex(' '):24s} kind={kind} -> {got} expect invalid {'OK' if good else 'FAIL'}")
+    print("selftest", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
 
