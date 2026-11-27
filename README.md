@@ -43,9 +43,13 @@ Windows 至今没有给 2.4G 鼠标提供通用的电量接口。标准 HID 里�
 
 ## 三、快速开始
 
-**方式一：用 Release**
+**方式一：用 Release（推荐）**
 
-到 [Releases](../../releases) 下载 `MCHoseG3Battery.exe`，放到任意目录双击即可。不需要 Python、不需要装任何运行库。
+[![latest release](https://img.shields.io/github/v/release/clickmans/MCHoseG3Battery)](../../releases/latest)
+
+直接下载：[**MCHoseG3Battery.exe**](../../releases/latest/download/MCHoseG3Battery.exe)（单文件，约 8 MB），放到任意目录双击即可。不需要 Python、不需要装任何运行库。
+
+同页还有 `MCHoseG3Battery.exe.sha256`，可用 `certutil -hashfile MCHoseG3Battery.exe SHA256` 核对下载是否完整。
 
 托盘里没看到图标时，点任务栏的 `^` 把它拖出来（Windows 11 默认折叠新图标），程序首次运行会提示一次。
 
