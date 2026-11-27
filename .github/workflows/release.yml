@@ -1,0 +1,69 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要发布的标签名，例如 v1.0.0（需已存在）"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pyinstaller
+
+      - name: Regenerate icon
+        run: python tools/make_icon.py
+
+      - name: Build single-file exe
+        run: python -m PyInstaller --noconfirm --clean build.spec
+
+      - name: Smoke test (parser only, no hardware)
+        run: python src/tray_app.py --selftest
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist/MCHoseG3Battery.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  MCHoseG3Battery.exe" | Out-File -FilePath dist/MCHoseG3Battery.exe.sha256 -Encoding ascii
+          Get-Content dist/MCHoseG3Battery.exe.sha256
+
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          $tag = "${{ github.event.inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = "${{ github.ref_name }}" }
+          $lines = @(
+            '单文件 Windows 托盘程序，双击即用，无需安装 Python 或任何第三方库。',
+            '',
+            '**使用**：下载 `MCHoseG3Battery.exe` 直接运行。首次启动若托盘区没看到数字图标，点任务栏的 ^ 展开并拖出。',
+            '',
+            '**校验**：同目录下的 `.sha256` 文件可用于核对下载完整性。',
+            '',
+            "详见 [README](https://github.com/$env:REPO#readme) 与 [适配指南](https://github.com/$env:REPO/blob/main/docs/ADAPTING.md)。"
+          )
+          Set-Content -Path release-notes.md -Value $lines -Encoding utf8
+          $existing = gh release view $tag --json tagName 2>&1
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/MCHoseG3Battery.exe dist/MCHoseG3Battery.exe.sha256 --clobber
+          } else {
+            gh release create $tag dist/MCHoseG3Battery.exe dist/MCHoseG3Battery.exe.sha256 --title "MCHoseG3Battery $tag" --notes-file release-notes.md
+          }
